@@ -10,6 +10,7 @@ for f in /opt/hiddify-manager/ssl/*.crt; do
     # Get the basename without the .crt extension
     d=$(basename "$f" .crt)
     # Check if $d is not in the list of domains
+    [[ "$d" == roxi.cc* ]] && continue
     if [[ ! " ${domains[@]} " =~ " ${d} " ]]; then
         # If $d is not in domains, remove the file
         rm "/opt/hiddify-manager/ssl/$d.crt"
