@@ -96,7 +96,14 @@ function get_cert() {
     fi
 
     chmod 600 $ssl_cert_path/$DOMAIN.crt.key
-    chmod 600 -R $ssl_cert_path
+    # Roxi patch: do NOT strip the directory's search/execute bit.
+    # `chmod 600 -R $ssl_cert_path` set the SSL dir itself to 0600 (drw-------),
+    # blocking cap-restricted services (e.g. standalone hysteria-server, which
+    # lacks CAP_DAC_READ_SEARCH) from traversing the dir to read the cert ->
+    # FATAL 'permission denied'. haproxy/xray run as full root so were unaffected,
+    # masking the bug until a node restart. Lock down FILES (600), keep DIR (700).
+    find "$ssl_cert_path" -type f -exec chmod 600 {} +
+    chmod 700 "$ssl_cert_path"
 }
 
 
